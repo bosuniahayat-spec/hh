@@ -1,0 +1,49 @@
+
+import React, { useState, useEffect } from 'react';
+import Layout from './components/Layout';
+import Login from './components/Login';
+import Dashboard from './components/Dashboard';
+import { AppState, User } from './types';
+
+const App: React.FC = () => {
+  const [appState, setAppState] = useState<AppState>(AppState.LOGIN);
+  const [user, setUser] = useState<User | null>(null);
+
+  // Persistence check
+  useEffect(() => {
+    const savedUser = localStorage.getItem('oracle_user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+      setAppState(AppState.DASHBOARD);
+    }
+  }, []);
+
+  const handleLogin = (username: string) => {
+    const newUser = { username, isLoggedIn: true };
+    setUser(newUser);
+    localStorage.setItem('oracle_user', JSON.stringify(newUser));
+    setAppState(AppState.DASHBOARD);
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('oracle_user');
+    setAppState(AppState.LOGIN);
+  };
+
+  return (
+    <Layout>
+      {appState === AppState.LOGIN ? (
+        <div className="animate-in fade-in duration-1000">
+          <Login onLogin={handleLogin} />
+        </div>
+      ) : (
+        <div className="animate-in zoom-in-95 fade-in duration-700">
+          {user && <Dashboard username={user.username} onLogout={handleLogout} />}
+        </div>
+      )}
+    </Layout>
+  );
+};
+
+export default App;
